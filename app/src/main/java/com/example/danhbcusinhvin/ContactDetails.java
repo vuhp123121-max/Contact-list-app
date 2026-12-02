@@ -12,13 +12,13 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class ContactDetails extends AppCompatActivity {
     private static final int REQUEST_EDIT = 3;
-    private int contactIndex;
+    private long contactId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_contact_details);
-        contactIndex = getIntent().getIntExtra(AddEditContact.EXTRA_INDEX, -1);
+        contactId = getIntent().getLongExtra(AddEditContact.EXTRA_ID, 0);
         showContact(getIntent());
     }
 
@@ -71,7 +71,7 @@ public class ContactDetails extends AppCompatActivity {
 
     private void copyContactExtras(Intent source, Intent destination) {
         destination.putExtras(source);
-        destination.putExtra(AddEditContact.EXTRA_INDEX, contactIndex);
+        destination.putExtra(AddEditContact.EXTRA_ID, contactId);
     }
 
     private void confirmDelete() {
@@ -80,7 +80,7 @@ public class ContactDetails extends AppCompatActivity {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     Intent result = new Intent();
-                    result.putExtra(AddEditContact.EXTRA_INDEX, contactIndex);
+                    result.putExtra(AddEditContact.EXTRA_ID, contactId);
                     setResult(RESULT_FIRST_USER, result);
                     finish();
                 })

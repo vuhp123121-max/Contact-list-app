@@ -14,7 +14,7 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "ContatDatabaseHelper.db";
 
     // Tăng số phiên bản khi thay đổi cấu trúc để Android gọi onUpgrade().
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Bảng lớp: mỗi lớp có mã, tên lớp, năm khóa và khoa/ngành.
     public static final String TABLE_CLASSES = "Lop";
@@ -24,6 +24,8 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
 
     // Các cột của bảng Lop.
     public static final String COLUMN_CLASS_ID = "CLASS_ID";
+    // Mã lớp dạng chữ-số dùng bởi biểu mẫu liên hệ; cột CLASS_ID số cũ được giữ để tương thích.
+    public static final String COLUMN_CLASS_CODE = "CLASS_CODE";
     public static final String COLUMN_CLASS_NAME = "TenLop";
     public static final String COLUMN_COURSE_YEAR = "Course_Year";
     public static final String COLUMN_DEPARTMENT = "Department";
@@ -106,6 +108,7 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
         ensureColumn(db, TABLE_CONTACTS, COLUMN_NAME, "TEXT");
         ensureColumn(db, TABLE_CONTACTS, COLUMN_CLASS_ID, "INTEGER REFERENCES "
                 + TABLE_CLASSES + "(" + COLUMN_CLASS_ID + ") ON DELETE SET NULL");
+        ensureColumn(db, TABLE_CONTACTS, COLUMN_CLASS_CODE, "TEXT");
         ensureColumn(db, TABLE_CONTACTS, COLUMN_PHONE, "TEXT");
         ensureColumn(db, TABLE_CONTACTS, COLUMN_EMAIL, "TEXT");
         ensureColumn(db, TABLE_CONTACTS, COLUMN_WORKPLACE, "TEXT");

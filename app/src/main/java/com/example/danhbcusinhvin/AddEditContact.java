@@ -20,7 +20,7 @@ public class AddEditContact extends AppCompatActivity {
     static final String EXTRA_CLASS_ID = "contact_classID";
     static final String EXTRA_ADDED_TIME = "contact_added_time";
     static final String EXTRA_UPDATED_TIME = "contact_updated_time";
-    static final String EXTRA_INDEX = "contact_index";
+    static final String EXTRA_ID = "contact_id";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,9 +33,9 @@ public class AddEditContact extends AppCompatActivity {
         EditText workplaceInput = findViewById(R.id.workplaceEt);
         EditText classIDInput = findViewById(R.id.class_IDET);
         FloatingActionButton saveButton = findViewById(R.id.fab);
-        int index = getIntent().getIntExtra(EXTRA_INDEX, -1);
+        long id = getIntent().getLongExtra(EXTRA_ID, 0);
 
-        if (index >= 0) {
+        if (id > 0) {
             setTitle(R.string.edit_contact);
             nameInput.setText(getIntent().getStringExtra(EXTRA_NAME));
             phoneInput.setText(getIntent().getStringExtra(EXTRA_PHONE));
@@ -55,7 +55,7 @@ public class AddEditContact extends AppCompatActivity {
             }
 
             Intent result = new Intent();
-            result.putExtra(EXTRA_INDEX, index);
+            result.putExtra(EXTRA_ID, id);
             result.putExtra(EXTRA_NAME, name);
             result.putExtra(EXTRA_PHONE, phoneInput.getText().toString().trim());
             result.putExtra(EXTRA_EMAIL, emailInput.getText().toString().trim());

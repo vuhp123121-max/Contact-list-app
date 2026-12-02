@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
     private final List<Contact> contacts = new ArrayList<>();
     private final List<Contact> filteredContacts = new ArrayList<>();
     private ContactAdapter adapter;
+    private ContactRepository repository;
     private TextView emptyView;
     private String currentQuery = "";
 
@@ -35,16 +36,18 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        repository = new ContactRepository(this);
+        seedSampleContactsOnce();
 
         RecyclerView recyclerView = findViewById(R.id.contactRv);
         emptyView = findViewById(R.id.emptyTv);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ContactAdapter(this);
         recyclerView.setAdapter(adapter);
-        refreshList();
+        loadContacts();
 
         FloatingActionButton addContactButton = findViewById(R.id.fab);
-        addContactButton.setOnClickListener(view -> openAddEdit(-1));
+        addContactButton.setOnClickListener(view -> openAddEdit(null));
     }
 
     @Override
@@ -80,29 +83,27 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
         return super.onOptionsItemSelected(item);
     }
 
-    private void openAddEdit(int index) {
+    private void openAddEdit(Contact contact) {
         Intent intent = new Intent(this, AddEditContact.class);
-        if (index >= 0) {
-            putContactExtras(intent, contacts.get(index), index);
+        if (contact != null) {
+            putContactExtras(intent, contact);
         }
         startActivityForResult(intent, REQUEST_ADD_EDIT);
     }
 
     private void openDetails(Contact contact) {
-        int index = contacts.indexOf(contact);
-        if (index < 0) return;
         Intent intent = new Intent(this, ContactDetails.class);
-        putContactExtras(intent, contact, index);
+        putContactExtras(intent, contact);
         startActivityForResult(intent, REQUEST_DETAILS);
     }
 
-    private void putContactExtras(Intent intent, Contact contact, int index) {
-        intent.putExtra(AddEditContact.EXTRA_INDEX, index);
+    private void putContactExtras(Intent intent, Contact contact) {
+        intent.putExtra(AddEditContact.EXTRA_ID, contact.id);
         intent.putExtra(AddEditContact.EXTRA_NAME, contact.name);
         intent.putExtra(AddEditContact.EXTRA_PHONE, contact.phone);
         intent.putExtra(AddEditContact.EXTRA_EMAIL, contact.email);
         intent.putExtra(AddEditContact.EXTRA_WORKPLACE, contact.workplace);
-        intent.putExtra(AddEditContact.EXTRA_CLASS_ID, contact.classID);
+        intent.putExtra(AddEditContact.EXTRA_CLASS_ID, valueOrEmpty(contact.classID));
         intent.putExtra(AddEditContact.EXTRA_ADDED_TIME, contact.addedTime);
         intent.putExtra(AddEditContact.EXTRA_UPDATED_TIME, contact.updatedTime);
     }
@@ -110,31 +111,38 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (data == null) return;
-
         if (resultCode == RESULT_OK && (requestCode == REQUEST_ADD_EDIT || requestCode == REQUEST_DETAILS)) {
-            int index = data.getIntExtra(AddEditContact.EXTRA_INDEX, -1);
+            if (data == null) return;
+            long id = data.getLongExtra(AddEditContact.EXTRA_ID, 0);
             String name = data.getStringExtra(AddEditContact.EXTRA_NAME);
             if (name == null) return;
             String updated = data.getStringExtra(AddEditContact.EXTRA_UPDATED_TIME);
             String added = data.getStringExtra(AddEditContact.EXTRA_ADDED_TIME);
             if (added == null || added.isEmpty()) added = updated;
+            String classId = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_CLASS_ID)).trim();
+            String note = "";
+            if (id > 0) {
+                Contact existing = repository.getContact(id);
+                if (existing != null) note = valueOrEmpty(existing.note);
+            }
             Contact contact = new Contact(
+                    id,
                     name,
+                    classId,
+                    "",
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_PHONE)),
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_EMAIL)),
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_WORKPLACE)),
+                    note,
                     valueOrEmpty(added),
                     valueOrEmpty(updated));
-            if (index >= 0 && index < contacts.size()) contacts.set(index, contact);
-            else contacts.add(contact);
-            refreshList();
-        } else if (resultCode == RESULT_FIRST_USER) {
-            int index = data.getIntExtra(AddEditContact.EXTRA_INDEX, -1);
-            if (index >= 0 && index < contacts.size()) {
-                contacts.remove(index);
-                refreshList();
-            }
+            if (id > 0) repository.update(contact);
+            else repository.insert(contact);
+            loadContacts();
+        } else if (resultCode == RESULT_FIRST_USER && data != null) {
+            long id = data.getLongExtra(AddEditContact.EXTRA_ID, 0);
+            if (id > 0) repository.delete(id);
+            loadContacts();
         }
     }
 
@@ -163,6 +171,19 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
         }
     }
 
+    private void loadContacts() {
+        contacts.clear();
+        contacts.addAll(repository.getAllContacts());
+        refreshList();
+    }
+
+    private void seedSampleContactsOnce() {
+        String preferenceKey = "sample_contacts_inserted_v1";
+        if (getPreferences(MODE_PRIVATE).getBoolean(preferenceKey, false)) return;
+        repository.insertSampleContacts();
+        getPreferences(MODE_PRIVATE).edit().putBoolean(preferenceKey, true).apply();
+    }
+
     @Override
     public void onOpen(Contact contact) {
         openDetails(contact);
@@ -170,7 +191,7 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
 
     @Override
     public void onEdit(Contact contact) {
-        openAddEdit(contacts.indexOf(contact));
+        openAddEdit(contact);
     }
 
     @Override
@@ -179,8 +200,8 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
                 .setMessage(R.string.delete_contact_confirm)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    contacts.remove(contact);
-                    refreshList();
+                    repository.delete(contact.id);
+                    loadContacts();
                 })
                 .show();
     }
@@ -197,8 +218,8 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
                 .setMessage(R.string.delete_all_confirm)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    contacts.clear();
-                    refreshList();
+                    repository.deleteAll();
+                    loadContacts();
                 })
                 .show();
     }
