@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-
+/** Nơi chuyển  tiếp các thao tác */
 final class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.ContactViewHolder> {
     interface Listener {
         void onOpen(Contact contact);

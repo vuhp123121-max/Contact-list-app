@@ -22,6 +22,8 @@ public class ContactRepository {
         List<Contact> contacts = new ArrayList<>();
         SQLiteDatabase db = helper.getReadableDatabase();
 
+        /** Tập lệnh mong muốn SELECT contact_id, contact_name, class_id, class_name, phone, email, workplace
+         *  note, created_at, update_at FROM Contact LEFT JOIN Classes ON Contact.class_id = Classes.class_id */
         String sql = "SELECT c." + ContactDatabaseHelper.COLUMN_CONTACT_ID + " AS contact_id, "
                 + "c." + ContactDatabaseHelper.COLUMN_NAME + " AS contact_name, "
                 + "COALESCE(c." + ContactDatabaseHelper.COLUMN_CLASS_CODE + ", CAST(c."
@@ -59,7 +61,12 @@ public class ContactRepository {
         }
         return contacts;
     }
-
+    /** Các Action phải làm :
+     *  +Lấy Liên hệ theo mã Sinh Viên
+     *  +Thêm Liên hệ và trả ve MSV
+     *  + Cập nhật MSV trả về số dùng được cập nhật
+     *  + Xóa 1 liên hệ trả về số dùng cần xóa
+     *  + Xóa toàn bộ liên hệ */
     /** Lấy một liên hệ theo mã MSV; trả về null nếu không tìm thấy. */
     public Contact getContact(long id) {
         SQLiteDatabase db = helper.getReadableDatabase();
