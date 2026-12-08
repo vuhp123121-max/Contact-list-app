@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<!--
+    File: row_contact_item.xml
+
+    Đường dẫn:
+    app/src/main/res/layout/row_contact_item.xml
+
+    Chức năng:
+    - Thiết kế giao diện của một liên hệ.
+    - Hiển thị ảnh đại diện và họ tên cựu sinh viên.
+    - Cung cấp chức năng xem chi tiết, gọi điện,
+      chỉnh sửa và xóa liên hệ.
+
+    Liên kết với:
+    - ContactAdapter.java: ánh xạ các thành phần giao diện.
+    - Contact.java: cung cấp dữ liệu cựu sinh viên.
+    - MainActivity.java: xử lý sự kiện của người dùng.
+    - activity_main.xml: chứa RecyclerView.
+    - strings.xml: quản lý nội dung văn bản.
+    - colors.xml: quản lý màu sắc.
+    - drawable: chứa các biểu tượng giao diện.
+-->
+
+<!--
+    MaterialCardView tạo khung hiển thị cho mỗi liên hệ.
+
+    cardCornerRadius: độ bo tròn góc.
+    cardElevation: độ nổi và bóng đổ.
+    strokeColor: màu đường viền.
+    strokeWidth: độ dày đường viền.
+-->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,6 +42,10 @@
     app:strokeColor="@color/colorDivider"
     app:strokeWidth="1dp">
 
+    <!--
+        LinearLayout chính sắp xếp các thành phần
+        theo chiều dọc.
+    -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,6 +55,17 @@
         android:paddingEnd="8dp"
         android:paddingBottom="4dp">
 
+        <!--
+            Khu vực hiển thị thông tin chính của liên hệ.
+
+            ID mainLayout được ánh xạ trong ContactAdapter.
+
+            Khi người dùng nhấn vào khu vực này,
+            Adapter gọi listener.onOpen(contact).
+
+            MainActivity tiếp nhận sự kiện và mở
+            màn hình ContactDetails.
+        -->
         <LinearLayout
             android:id="@+id/mainLayout"
             android:layout_width="match_parent"
@@ -27,6 +74,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- Khung hình tròn chứa ảnh đại diện. -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="44dp"
                 android:layout_height="44dp"
@@ -36,6 +84,13 @@
                 app:strokeColor="@color/colorTextPrimary"
                 app:strokeWidth="1dp">
 
+                <!--
+                    ImageView hiển thị ảnh đại diện mặc định.
+
+                    src: nguồn ảnh từ thư mục drawable.
+                    scaleType: cách căn chỉnh hình ảnh.
+                    tint: màu sắc của biểu tượng.
+                -->
                 <ImageView
                     android:id="@+id/contact_image"
                     android:layout_width="match_parent"
@@ -45,8 +100,30 @@
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_baseline_person_24"
                     app:tint="@color/colorTextPrimary" />
+
             </com.google.android.material.card.MaterialCardView>
 
+            <!--
+                TEXTVIEW HIỂN THỊ HỌ TÊN CỰU SINH VIÊN.
+
+                ID contact_name được ánh xạ vào biến name
+                trong ContactViewHolder.
+
+                ContactAdapter.java sử dụng:
+                holder.name.setText(contact.name);
+
+                layout_weight="1":
+                sử dụng phần chiều rộng còn lại.
+
+                maxLines="1":
+                giới hạn nội dung trong một dòng.
+
+                ellipsize="end":
+                hiển thị dấu ba chấm nếu tên quá dài.
+
+                textStyle="bold":
+                hiển thị họ tên bằng chữ in đậm.
+            -->
             <TextView
                 android:id="@+id/contact_name"
                 android:layout_width="0dp"
@@ -59,6 +136,17 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
+            <!--
+                Biểu tượng gọi điện thoại.
+
+                ID contact_number_dial được ánh xạ
+                vào biến dial trong ContactAdapter.
+
+                Khi nhấn biểu tượng, Adapter gọi
+                listener.onDial(contact).
+
+                MainActivity xử lý mở ứng dụng quay số.
+            -->
             <ImageView
                 android:id="@+id/contact_number_dial"
                 android:layout_width="40dp"
@@ -68,20 +156,48 @@
                 android:padding="10dp"
                 android:src="@drawable/ic_baseline_phone_24"
                 app:tint="@color/colorAccentCall" />
+
         </LinearLayout>
 
+        <!--
+            Đường phân cách giữa thông tin liên hệ
+            và khu vực chứa nút Sửa, Xóa.
+        -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginStart="56dp"
             android:background="@color/colorDivider" />
 
+        <!--
+            Khu vực chứa các chức năng chỉnh sửa và xóa.
+
+            orientation="horizontal":
+            sắp xếp các thành phần theo chiều ngang.
+
+            gravity="end|center_vertical":
+            căn các chức năng về phía cuối hàng.
+        -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
+            <!--
+                TEXTVIEW THỰC HIỆN CHỨC NĂNG SỬA.
+
+                ID contact_edit được ánh xạ vào biến edit
+                trong ContactAdapter.java.
+
+                Nội dung chữ được lấy từ strings.xml.
+
+                Khi người dùng nhấn, Adapter gọi:
+                listener.onEdit(contact);
+
+                MainActivity mở AddEditContact.java
+                để chỉnh sửa thông tin cựu sinh viên.
+            -->
             <TextView
                 android:id="@+id/contact_edit"
                 android:layout_width="wrap_content"
@@ -96,6 +212,21 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
+            <!--
+                TEXTVIEW THỰC HIỆN CHỨC NĂNG XÓA.
+
+                ID contact_delete được ánh xạ vào biến delete
+                trong ContactAdapter.java.
+
+                Khi người dùng nhấn, Adapter gọi:
+                listener.onDelete(contact);
+
+                MainActivity hiển thị hộp thoại xác nhận
+                trước khi xóa liên hệ khỏi danh sách.
+
+                colorError giúp phân biệt chức năng xóa
+                với các chức năng thông thường.
+            -->
             <TextView
                 android:id="@+id/contact_delete"
                 android:layout_width="wrap_content"
@@ -109,6 +240,7 @@
                 android:textColor="@color/colorError"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

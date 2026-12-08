@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<!--
+    File: activity_add_edit_contact.xml
+
+    Đường dẫn:
+    app/src/main/res/layout/activity_add_edit_contact.xml
+
+    Chức năng:
+    - Thiết kế giao diện thêm và chỉnh sửa liên hệ.
+    - Cung cấp các ô nhập thông tin cựu sinh viên.
+    - Hiển thị ảnh đại diện mặc định.
+    - Cung cấp nút lưu thông tin.
+
+    Liên kết với:
+    - AddEditContact.java: xử lý dữ liệu nhập.
+    - MainActivity.java: tiếp nhận kết quả thêm hoặc sửa.
+    - ContactDetails.java: chuyển sang màn hình chỉnh sửa.
+    - strings.xml: quản lý nội dung văn bản.
+    - colors.xml: quản lý màu sắc.
+    - drawable: quản lý biểu tượng và hình nền.
+-->
+
+<!-- RelativeLayout là vùng chứa chính của màn hình. -->
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,6 +31,13 @@
     android:background="@color/colorBackground"
     tools:context=".AddEditContact">
 
+    <!--
+        ScrollView cho phép cuộn nội dung khi màn hình
+        không đủ diện tích hiển thị các ô nhập liệu.
+
+        layout_above="@id/fab":
+        bố trí vùng nhập liệu phía trên nút lưu.
+    -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -18,6 +49,14 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
+        <!--
+            MaterialCardView tạo khung chứa thông tin.
+
+            cardCornerRadius: độ bo tròn góc.
+            cardBackgroundColor: màu nền của khung.
+            strokeColor: màu đường viền.
+            strokeWidth: độ dày đường viền.
+        -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,12 +66,23 @@
             app:strokeColor="@color/colorDivider"
             app:strokeWidth="1dp">
 
+            <!-- Sắp xếp các thành phần theo chiều dọc. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="20dp">
 
+                <!--
+                    TEXTVIEW HIỂN THỊ TIÊU ĐỀ.
+
+                    Hiển thị tiêu đề khu vực nhập thông tin.
+                    textSize="20sp": kích thước chữ.
+                    textStyle="bold": kiểu chữ in đậm.
+
+                    Đây là nội dung cố định trong XML,
+                    không cần ánh xạ sang Java.
+                -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -41,6 +91,12 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ MÔ TẢ.
+
+                    Hướng dẫn người dùng cập nhật
+                    thông tin của cựu sinh viên.
+                -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -49,6 +105,7 @@
                     android:textColor="@color/colorTextMuted"
                     android:textSize="14sp" />
 
+                <!-- Khung hình tròn chứa ảnh đại diện. -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="88dp"
                     android:layout_height="88dp"
@@ -61,6 +118,14 @@
                     app:strokeColor="@color/colorTextPrimary"
                     app:strokeWidth="2dp">
 
+                    <!--
+                        ImageView hiển thị ảnh đại diện mặc định.
+
+                        contentDescription hỗ trợ công cụ
+                        đọc màn hình.
+
+                        src tham chiếu biểu tượng trong drawable.
+                    -->
                     <ImageView
                         android:id="@+id/profileIv"
                         android:layout_width="match_parent"
@@ -70,8 +135,34 @@
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_baseline_person_24"
                         app:tint="@color/colorPrimary" />
+
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- ==================================== -->
+                <!-- PHẦN NHẬP THÔNG TIN CỰU SINH VIÊN    -->
+                <!-- ==================================== -->
+
+                <!--
+                    EDITTEXT NHẬP HỌ VÀ TÊN.
+
+                    ID: nameEt.
+
+                    Được ánh xạ vào biến nameInput
+                    trong AddEditContact.java.
+
+                    Đây là trường bắt buộc nhập.
+
+                    textPersonName:
+                    kiểu dữ liệu dành cho họ tên.
+
+                    textCapWords:
+                    đề nghị viết hoa chữ cái đầu mỗi từ.
+
+                    singleLine:
+                    giới hạn ô nhập trong một dòng.
+
+                    Khi lưu, dữ liệu được truyền qua EXTRA_NAME.
+                -->
                 <EditText
                     android:id="@+id/nameEt"
                     android:layout_width="match_parent"
@@ -90,6 +181,19 @@
                     android:textColorHint="@color/colorTextMuted"
                     android:textSize="15sp" />
 
+                <!--
+                    EDITTEXT NHẬP SỐ ĐIỆN THOẠI.
+
+                    ID: phoneEt.
+
+                    Được ánh xạ vào biến phoneInput
+                    trong AddEditContact.java.
+
+                    inputType="phone":
+                    hiển thị bàn phím phù hợp với số điện thoại.
+
+                    Dữ liệu được truyền qua EXTRA_PHONE.
+                -->
                 <EditText
                     android:id="@+id/phoneEt"
                     android:layout_width="match_parent"
@@ -108,6 +212,21 @@
                     android:textColorHint="@color/colorTextMuted"
                     android:textSize="15sp" />
 
+                <!--
+                    EDITTEXT NHẬP ĐỊA CHỈ EMAIL.
+
+                    ID: emailEt.
+
+                    Được ánh xạ vào biến emailInput.
+
+                    inputType="textEmailAddress":
+                    hiển thị bàn phím phù hợp khi nhập email.
+
+                    Dữ liệu được truyền qua EXTRA_EMAIL.
+
+                    Việc kiểm tra định dạng email chưa được
+                    triển khai trong AddEditContact.java.
+                -->
                 <EditText
                     android:id="@+id/emailEt"
                     android:layout_width="match_parent"
@@ -126,6 +245,20 @@
                     android:textColorHint="@color/colorTextMuted"
                     android:textSize="15sp" />
 
+                <!--
+                    EDITTEXT NHẬP NƠI CÔNG TÁC.
+
+                    ID: workplaceEt.
+
+                    Được ánh xạ vào biến workplaceInput.
+
+                    Cho phép nhập tên công ty, tổ chức
+                    hoặc đơn vị công tác của cựu sinh viên.
+
+                    Dữ liệu được truyền qua EXTRA_WORKPLACE.
+
+                    Trường tương ứng trong SQLite là WORK_PLACE.
+                -->
                 <EditText
                     android:id="@+id/workplaceEt"
                     android:layout_width="match_parent"
@@ -144,6 +277,22 @@
                     android:textColorHint="@color/colorTextMuted"
                     android:textSize="15sp" />
 
+                <!--
+                    EDITTEXT NHẬP MÃ LỚP.
+
+                    ID: class_IDET.
+
+                    Được ánh xạ vào biến classIDInput
+                    trong AddEditContact.java.
+
+                    Người dùng nhập thông tin lớp
+                    dưới dạng văn bản.
+
+                    Dữ liệu được truyền qua EXTRA_CLASS_ID.
+
+                    Cần thống nhất kiểu dữ liệu giữa ô nhập,
+                    đối tượng Contact và bảng Lop trong SQLite.
+                -->
                 <EditText
                     android:id="@+id/class_IDET"
                     android:layout_width="match_parent"
@@ -162,13 +311,34 @@
                     android:textColorHint="@color/colorTextMuted"
                     android:textSize="15sp" />
 
-
-
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </ScrollView>
 
+    <!--
+        FLOATINGACTIONBUTTON: NÚT LƯU THÔNG TIN.
+
+        ID: fab.
+
+        Được ánh xạ vào biến saveButton
+        trong AddEditContact.java.
+
+        Khi người dùng nhấn nút:
+        1. Lấy dữ liệu từ các EditText.
+        2. Kiểm tra trường họ tên bắt buộc.
+        3. Loại bỏ khoảng trắng thừa ở hai đầu.
+        4. Ghi nhận thời gian cập nhật.
+        5. Đóng gói dữ liệu vào Intent.
+        6. Trả kết quả về Activity đã gọi.
+
+        Nút này chưa trực tiếp ghi dữ liệu vào SQLite.
+
+        layout_alignParentEnd:
+        căn nút về phía cuối màn hình.
+
+        layout_alignParentBottom:
+        căn nút xuống dưới màn hình.
+    -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"

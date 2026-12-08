@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<!--
+    File: activity_contact_details.xml
+
+    Đường dẫn:
+    app/src/main/res/layout/activity_contact_details.xml
+
+    Chức năng:
+    - Thiết kế màn hình chi tiết cựu sinh viên.
+    - Hiển thị ảnh đại diện, họ tên và mã lớp.
+    - Hiển thị số điện thoại, email, nơi công tác.
+    - Hiển thị thời gian tạo và cập nhật liên hệ.
+
+    Liên kết với:
+    - ContactDetails.java: xử lý và hiển thị dữ liệu.
+    - MainActivity.java: cung cấp dữ liệu qua Intent.
+    - AddEditContact.java: chỉnh sửa thông tin liên hệ.
+    - strings.xml: quản lý các chuỗi văn bản.
+    - colors.xml: quản lý màu sắc.
+    - drawable: quản lý biểu tượng và hình nền.
+-->
+
+<!--
+    ScrollView cho phép cuộn màn hình theo chiều dọc
+    khi nội dung vượt quá kích thước màn hình.
+-->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,11 +37,17 @@
     android:padding="16dp"
     tools:context=".ContactDetails">
 
+    <!-- Vùng chứa toàn bộ nội dung theo chiều dọc. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- ===================================== -->
+        <!-- PHẦN 1: THÔNG TIN HỒ SƠ CỰU SINH VIÊN -->
+        <!-- ===================================== -->
+
+        <!-- Khung chứa ảnh đại diện, họ tên và mã lớp. -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,6 +57,7 @@
             app:strokeColor="@color/colorDivider"
             app:strokeWidth="1dp">
 
+            <!-- Căn giữa các thành phần trong hồ sơ. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -31,6 +65,7 @@
                 android:orientation="vertical"
                 android:padding="22dp">
 
+                <!-- Khung hình tròn chứa ảnh đại diện. -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="96dp"
                     android:layout_height="96dp"
@@ -40,6 +75,10 @@
                     app:strokeColor="@color/colorTextPrimary"
                     app:strokeWidth="2dp">
 
+                    <!--
+                        ImageView hiển thị ảnh đại diện mặc định.
+                        Hình ảnh được lấy từ thư mục drawable.
+                    -->
                     <ImageView
                         android:id="@+id/profileIv"
                         android:layout_width="match_parent"
@@ -49,8 +88,20 @@
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_baseline_person_24"
                         app:tint="@color/colorPrimary" />
+
                 </com.google.android.material.card.MaterialCardView>
 
+                <!--
+                    TEXTVIEW HIỂN THỊ HỌ VÀ TÊN.
+
+                    ID: nameTv.
+
+                    ContactDetails.java nhận dữ liệu từ
+                    AddEditContact.EXTRA_NAME và gọi setText().
+
+                    tools:text chỉ cung cấp dữ liệu xem trước
+                    trong Android Studio, không phải dữ liệu thật.
+                -->
                 <TextView
                     android:id="@+id/nameTv"
                     android:layout_width="match_parent"
@@ -62,6 +113,7 @@
                     android:textStyle="bold"
                     tools:text="Nguyễn Văn An" />
 
+                <!-- Nhãn cố định xác định loại hồ sơ. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -72,6 +124,20 @@
                     android:textStyle="bold"
                     android:letterSpacing="0.12" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ MÃ LỚP TRÊN HỒ SƠ.
+
+                    ID: class_IDET.
+
+                    Được thiết kế để hiển thị mã lớp nổi bật
+                    ngay bên dưới họ tên cựu sinh viên.
+
+                    Phiên bản ContactDetails.java hiện tại
+                    chưa gán dữ liệu cho TextView này.
+
+                    Các thuộc tính tools chỉ áp dụng
+                    trong chế độ xem trước giao diện.
+                -->
                 <TextView
                     android:id="@+id/class_IDET"
                     android:layout_width="match_parent"
@@ -86,9 +152,15 @@
                     tools:fontFamily="sans-serif-black"
                     tools:text="KPM64DH"
                     tools:textColor="#673AB7" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===================================== -->
+        <!-- PHẦN 2: THÔNG TIN LIÊN LẠC             -->
+        <!-- ===================================== -->
+
+        <!-- Tiêu đề khu vực thông tin liên lạc. -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -101,6 +173,10 @@
             android:textStyle="bold"
             android:letterSpacing="0.12" />
 
+        <!--
+            Khung chứa số điện thoại, email,
+            nơi công tác và mã lớp.
+        -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -115,6 +191,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- Nhãn mô tả trường số điện thoại. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -123,6 +200,15 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ SỐ ĐIỆN THOẠI.
+
+                    ID: phoneTv.
+
+                    Dữ liệu được lấy từ EXTRA_PHONE.
+                    ContactDetails.java sử dụng setText()
+                    để hiển thị số điện thoại.
+                -->
                 <TextView
                     android:id="@+id/phoneTv"
                     android:layout_width="match_parent"
@@ -132,6 +218,7 @@
                     android:textSize="16sp"
                     tools:text="0900 123 456" />
 
+                <!-- Đường phân cách giữa các trường thông tin. -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -139,6 +226,7 @@
                     android:layout_marginBottom="12dp"
                     android:background="@color/colorDivider" />
 
+                <!-- Nhãn mô tả trường email. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -147,6 +235,14 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ EMAIL.
+
+                    ID: emailTv.
+
+                    Dữ liệu được lấy từ EXTRA_EMAIL
+                    thông qua Intent.
+                -->
                 <TextView
                     android:id="@+id/emailTv"
                     android:layout_width="match_parent"
@@ -155,12 +251,16 @@
                     android:textColor="@color/colorTextMain"
                     android:textSize="16sp"
                     tools:text="an.nguyen@example.com" />
+
+                <!-- Đường phân cách thông tin. -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="12dp"
                     android:layout_marginBottom="12dp"
                     android:background="@color/colorDivider" />
+
+                <!-- Nhãn mô tả nơi công tác. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -169,6 +269,17 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ NƠI CÔNG TÁC.
+
+                    ID: WorkplaceTv.
+
+                    ContactDetails.java nhận thông tin từ
+                    AddEditContact.EXTRA_WORKPLACE.
+
+                    Trường này dùng để hiển thị nơi làm việc
+                    hiện tại của cựu sinh viên.
+                -->
                 <TextView
                     android:id="@+id/WorkplaceTv"
                     android:layout_width="match_parent"
@@ -177,12 +288,16 @@
                     android:textColor="@color/colorTextMain"
                     android:textSize="16sp"
                     tools:text="Công Ty An Lão" />
+
+                <!-- Đường phân cách thông tin. -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="12dp"
                     android:layout_marginBottom="12dp"
                     android:background="@color/colorDivider" />
+
+                <!-- Nhãn mô tả trường mã lớp. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -191,6 +306,17 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ MÃ LỚP.
+
+                    ID: ClassIDtv.
+
+                    ContactDetails.java đọc EXTRA_CLASS_ID
+                    từ Intent để hiển thị dữ liệu.
+
+                    Cần thống nhất kiểu dữ liệu mã lớp
+                    giữa các Activity để hiển thị chính xác.
+                -->
                 <TextView
                     android:id="@+id/ClassIDtv"
                     android:layout_width="match_parent"
@@ -203,6 +329,11 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===================================== -->
+        <!-- PHẦN 3: LỊCH SỬ THÔNG TIN LIÊN HỆ     -->
+        <!-- ===================================== -->
+
+        <!-- Tiêu đề khu vực lịch sử. -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -215,6 +346,7 @@
             android:textStyle="bold"
             android:letterSpacing="0.12" />
 
+        <!-- Khung chứa thông tin thời gian tạo và cập nhật. -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -228,6 +360,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- Nhãn mô tả thời gian tạo liên hệ. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -236,6 +369,15 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ THỜI GIAN TẠO.
+
+                    ID: addedTimeTv.
+
+                    Dữ liệu được truyền qua EXTRA_ADDED_TIME.
+                    Giúp người dùng biết thời điểm liên hệ
+                    được thêm vào danh sách.
+                -->
                 <TextView
                     android:id="@+id/addedTimeTv"
                     android:layout_width="match_parent"
@@ -245,6 +387,7 @@
                     android:textSize="14sp"
                     tools:text="21/11/2026" />
 
+                <!-- Đường phân cách giữa hai mốc thời gian. -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -252,6 +395,7 @@
                     android:layout_marginBottom="12dp"
                     android:background="@color/colorDivider" />
 
+                <!-- Nhãn mô tả thời gian cập nhật. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -260,6 +404,16 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!--
+                    TEXTVIEW HIỂN THỊ THỜI GIAN CẬP NHẬT.
+
+                    ID: updatedTimeTv.
+
+                    Dữ liệu được lấy từ EXTRA_UPDATED_TIME.
+
+                    AddEditContact.java tạo thời gian mới
+                    khi người dùng lưu thông tin liên hệ.
+                -->
                 <TextView
                     android:id="@+id/updatedTimeTv"
                     android:layout_width="match_parent"
@@ -268,7 +422,9 @@
                     android:textColor="@color/colorTextMain"
                     android:textSize="14sp"
                     tools:text="21/11/2026" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 </ScrollView>
