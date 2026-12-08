@@ -60,6 +60,7 @@ public class MainActivity extends AppCompatActivity
             new ArrayList<>();
 
     private ContactAdapter adapter;
+    private ContactRepository repository;
     private TextView emptyView;
 
     // Repository quản lý việc truy xuất cơ sở dữ liệu.
@@ -76,6 +77,8 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_main);
+        repository = new ContactRepository(this);
+        seedSampleContactsOnce();
 
         // Kết nối với tầng cơ sở dữ liệu.
         repository = new ContactRepository(this);
@@ -510,7 +513,7 @@ public class MainActivity extends AppCompatActivity
     // Mở màn hình chỉnh sửa.
     @Override
     public void onEdit(Contact contact) {
-        openAddEdit(contacts.indexOf(contact));
+        openAddEdit(contact);
     }
 
     /**

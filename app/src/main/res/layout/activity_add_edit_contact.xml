@@ -303,7 +303,7 @@
                     android:drawablePadding="12dp"
                     android:drawableTint="@color/colorTextPrimary"
                     android:hint="Mã Lớp"
-                    android:inputType="textCapSentences"
+                    android:inputType="textCapCharacters"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:singleLine="true"
