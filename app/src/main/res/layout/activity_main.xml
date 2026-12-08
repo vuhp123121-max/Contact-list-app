@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<!--
+    File: activity_main.xml
+
+    Đường dẫn:
+    app/src/main/res/layout/activity_main.xml
+
+    Chức năng:
+    - Thiết kế giao diện màn hình chính.
+    - Hiển thị tiêu đề ứng dụng.
+    - Hiển thị danh sách cựu sinh viên.
+    - Thông báo khi danh sách trống.
+    - Cung cấp nút thêm liên hệ mới.
+
+    Liên kết với:
+    - MainActivity.java: điều khiển giao diện.
+    - ContactAdapter.java: hiển thị danh sách.
+    - row_contact_item.xml: giao diện từng liên hệ.
+    - strings.xml: quản lý văn bản.
+    - colors.xml: quản lý màu sắc.
+-->
+
+<!-- CoordinatorLayout là vùng chứa giao diện chính. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -8,11 +32,16 @@
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
+    <!-- Sắp xếp các thành phần giao diện theo chiều dọc. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Tiêu đề chính của ứng dụng.
+             textSize: kích thước chữ.
+             textStyle: kiểu chữ in đậm.
+             textColor: màu sắc văn bản. -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,6 +53,7 @@
             android:textSize="30sp"
             android:textStyle="bold" />
 
+        <!-- TextView mô tả chức năng của ứng dụng. -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -34,6 +64,8 @@
             android:textColor="@color/colorTextMuted"
             android:textSize="14sp" />
 
+        <!-- Tiêu đề khu vực danh sách liên hệ.
+             letterSpacing: khoảng cách giữa các ký tự. -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -47,11 +79,30 @@
             android:textStyle="bold"
             android:letterSpacing="0.12" />
 
+        <!--
+            FrameLayout chứa danh sách và thông báo trống.
+            layout_weight="1" giúp vùng này sử dụng
+            phần chiều cao còn lại của LinearLayout.
+        -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
+            <!--
+                RecyclerView hiển thị danh sách cựu sinh viên.
+
+                ID contactRv được ánh xạ trong MainActivity.java.
+
+                ContactAdapter.java cung cấp dữ liệu
+                cho từng phần tử trong danh sách.
+
+                tools:listitem sử dụng row_contact_item.xml
+                để xem trước giao diện trong Android Studio.
+
+                LinearLayoutManager sắp xếp danh sách
+                theo chiều dọc.
+            -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/contactRv"
                 android:layout_width="match_parent"
@@ -63,6 +114,18 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:listitem="@layout/row_contact_item" />
 
+            <!--
+                TextView thông báo danh sách trống.
+
+                ID emptyTv được liên kết với biến emptyView
+                trong MainActivity.java.
+
+                Hàm refreshList() điều khiển nội dung
+                và trạng thái hiển thị của TextView.
+
+                VISIBLE: hiển thị khi không có kết quả.
+                GONE: ẩn khi có dữ liệu phù hợp.
+            -->
             <TextView
                 android:id="@+id/emptyTv"
                 android:layout_width="match_parent"
@@ -73,9 +136,24 @@
                 android:text="@string/empty_contacts"
                 android:textColor="@color/colorTextMuted"
                 android:textSize="16sp" />
+
         </FrameLayout>
     </LinearLayout>
 
+    <!--
+        FloatingActionButton: nút thêm liên hệ mới.
+
+        ID fab được ánh xạ trong MainActivity.java.
+
+        Khi người dùng nhấn nút, phương thức
+        openAddEdit(-1) được gọi để mở AddEditContact.
+
+        layout_gravity="bottom|end":
+        đặt nút ở góc dưới phía cuối màn hình.
+
+        contentDescription:
+        mô tả chức năng nút cho công cụ hỗ trợ tiếp cận.
+    -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
@@ -88,4 +166,5 @@
         app:backgroundTint="@color/colorPrimary"
         app:pressedTranslationZ="10dp"
         app:tint="@color/colorOnPrimary" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
