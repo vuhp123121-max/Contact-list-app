@@ -5,32 +5,20 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-/**
- * Quản lý file SQLite: tạo database, tạo bảng và nâng cấp cấu trúc.
- * Các thao tác thêm, sửa, xóa, tìm kiếm sẽ được gọi ở lớp Repository.
- */
+/** Tạo và nâng cấp cấu trúc SQLite của ứng dụng. */
 public class ContactDatabaseHelper extends SQLiteOpenHelper {
-    // Tên file database trên thiết bị. Giữ tên cũ để nhận diện database đã tạo trước đó.
     private static final String DATABASE_NAME = "ContatDatabaseHelper.db";
+    private static final int DATABASE_VERSION = 4;
 
-    // Tăng số phiên bản khi thay đổi cấu trúc để Android gọi onUpgrade().
-    private static final int DATABASE_VERSION = 3;
-
-    // Bảng lớp: mỗi lớp có mã, tên lớp, năm khóa và khoa/ngành.
-    public static final String TABLE_CLASSES = "Lop";
-
-    // Bảng cựu sinh viên: liên kết với bảng Lop qua CLASS_ID.
+    public static final String TABLE_CLASSES = "NhomKhoa";
     public static final String TABLE_CONTACTS = "CuuSinhVien";
+    public static final String TABLE_JOBS = "CongViec";
 
-    // Các cột của bảng Lop.
-    public static final String COLUMN_CLASS_ID = "CLASS_ID";
-    // Mã lớp dạng chữ-số dùng bởi biểu mẫu liên hệ; cột CLASS_ID số cũ được giữ để tương thích.
-    public static final String COLUMN_CLASS_CODE = "CLASS_CODE";
+    public static final String COLUMN_CLASS_ID = "MaLop";
+    public static final String COLUMN_CLASS_CODE = "CLASS_CODE"; // Cột cũ, chỉ dùng khi chuyển dữ liệu.
     public static final String COLUMN_CLASS_NAME = "TenLop";
-    public static final String COLUMN_COURSE_YEAR = "Course_Year";
-    public static final String COLUMN_DEPARTMENT = "Department";
+    public static final String COLUMN_COURSE_YEAR = "KhoaHoc";
 
-    // Các cột của bảng CuuSinhVien.
     public static final String COLUMN_CONTACT_ID = "MSV";
     public static final String COLUMN_NAME = "HoTen";
     public static final String COLUMN_PHONE = "PHONE";
@@ -40,7 +28,18 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
     public static final String COLUMN_CREATED_AT = "ADD_TIME";
     public static final String COLUMN_UPDATED_AT = "UPDATE_TIME";
 
-    /** Nhận Context để mở hoặc tạo database thuộc ứng dụng. */
+    public static final String COLUMN_JOB_ID = "MaCongViec";
+    public static final String COLUMN_JOB_NAME = "TenCongViec";
+    public static final String COLUMN_JOB_WORKPLACE = "NoiLamViec";
+    public static final String COLUMN_JOB_CONTACT_ID = "MSV";
+    public static final String COLUMN_JOB_CREATED_AT = "CreatedAt";
+    public static final String COLUMN_JOB_UPDATED_AT = "UpdatedAt";
+
+    private static final String LEGACY_TABLE_CLASSES = "Lop";
+    private static final String LEGACY_CLASS_ID = "CLASS_ID";
+    private static final String LEGACY_CLASS_NAME = "TenLop";
+    private static final String LEGACY_COURSE_YEAR = "Course_Year";
+
     public ContactDatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -48,38 +47,32 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
-        // Bật kiểm tra khóa ngoại CuuSinhVien.CLASS_ID -> Lop.CLASS_ID.
         db.setForeignKeyConstraintsEnabled(true);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Android tự gọi khi database được tạo lần đầu.
-        createTables(db);
-        ensureCompatibleColumns(db);
+        createNewTables(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Bổ sung cột còn thiếu, giữ lại những bản ghi đã có.
-        ensureCompatibleColumns(db);
+        if (oldVersion < 4) {
+            migrateLegacyDatabase(db);
+        }
     }
 
-    private void createTables(SQLiteDatabase db) {
-        // Mã lớp tự tăng; DEFAULT cung cấp giá trị mặc định cho năm và khoa/ngành.
+    private void createNewTables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CLASSES + " ("
-                + COLUMN_CLASS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + COLUMN_CLASS_NAME + " TEXT NOT NULL, "
-                + COLUMN_COURSE_YEAR + " INTEGER NOT NULL DEFAULT 0, "
-                + COLUMN_DEPARTMENT + " TEXT NOT NULL DEFAULT ''"
+                + COLUMN_CLASS_ID + " TEXT PRIMARY KEY, "
+                + COLUMN_CLASS_NAME + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_COURSE_YEAR + " TEXT NOT NULL DEFAULT ''"
                 + ")");
 
-        // Mã cựu sinh viên tự tăng. CLASS_ID liên kết người với một lớp.
-        // Khi xóa lớp, CLASS_ID được đặt NULL để giữ lại thông tin liên hệ.
         db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CONTACTS + " ("
                 + COLUMN_CONTACT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COLUMN_NAME + " TEXT NOT NULL, "
-                + COLUMN_CLASS_ID + " INTEGER, "
+                + COLUMN_CLASS_ID + " TEXT, "
                 + COLUMN_PHONE + " TEXT, "
                 + COLUMN_EMAIL + " TEXT, "
                 + COLUMN_WORKPLACE + " TEXT, "
@@ -89,49 +82,142 @@ public class ContactDatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (" + COLUMN_CLASS_ID + ") REFERENCES "
                 + TABLE_CLASSES + "(" + COLUMN_CLASS_ID + ") ON UPDATE CASCADE ON DELETE SET NULL"
                 + ")");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_JOBS + " ("
+                + COLUMN_JOB_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COLUMN_JOB_CONTACT_ID + " INTEGER NOT NULL, "
+                + COLUMN_JOB_NAME + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_JOB_WORKPLACE + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_JOB_CREATED_AT + " TEXT, "
+                + COLUMN_JOB_UPDATED_AT + " TEXT, "
+                + "FOREIGN KEY (" + COLUMN_JOB_CONTACT_ID + ") REFERENCES "
+                + TABLE_CONTACTS + "(" + COLUMN_CONTACT_ID + ") ON UPDATE CASCADE ON DELETE CASCADE"
+                + ")");
     }
 
-    private void ensureCompatibleColumns(SQLiteDatabase db) {
-        // Tạo bảng nếu chưa có, sau đó kiểm tra các cột cần thiết.
-        createTables(db);
+    /** Chuyển các bảng Lop/CuuSinhVien cũ sang cấu trúc có MaLop dạng TEXT. */
+    private void migrateLegacyDatabase(SQLiteDatabase db) {
+        createLegacyTablesIfMissing(db);
+        ensureLegacyColumn(db, LEGACY_TABLE_CLASSES, LEGACY_CLASS_NAME, "TEXT NOT NULL DEFAULT ''");
+        ensureLegacyColumn(db, LEGACY_TABLE_CLASSES, LEGACY_COURSE_YEAR, "INTEGER NOT NULL DEFAULT 0");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_NAME, "TEXT NOT NULL DEFAULT ''");
+        ensureLegacyColumn(db, TABLE_CONTACTS, LEGACY_CLASS_ID, "INTEGER");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_CLASS_CODE, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_PHONE, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_EMAIL, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_WORKPLACE, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_NOTE, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_CREATED_AT, "TEXT");
+        ensureLegacyColumn(db, TABLE_CONTACTS, COLUMN_UPDATED_AT, "TEXT");
 
-        ensureColumn(db, TABLE_CLASSES, COLUMN_CLASS_NAME, "TEXT NOT NULL DEFAULT ''");
-        ensureColumn(db, TABLE_CLASSES, COLUMN_COURSE_YEAR, "INTEGER NOT NULL DEFAULT 0");
-        ensureColumn(db, TABLE_CLASSES, COLUMN_DEPARTMENT, "TEXT NOT NULL DEFAULT ''");
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CLASSES + " ("
+                + COLUMN_CLASS_ID + " TEXT PRIMARY KEY, "
+                + COLUMN_CLASS_NAME + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_COURSE_YEAR + " TEXT NOT NULL DEFAULT ''"
+                + ")");
 
-        // Chuyển dữ liệu từ tên cột cũ bị viết sai nếu cột đó tồn tại.
-        if (hasColumn(db, TABLE_CLASSES, "Deparment")) {
-            db.execSQL("UPDATE " + TABLE_CLASSES + " SET " + COLUMN_DEPARTMENT
-                    + " = Deparment WHERE " + COLUMN_DEPARTMENT + " = ''");
-        }
+        // Mã lớp số cũ được chuyển thành chuỗi để giữ nguyên liên kết.
+        db.execSQL("INSERT OR IGNORE INTO " + TABLE_CLASSES + " ("
+                + COLUMN_CLASS_ID + ", " + COLUMN_CLASS_NAME + ", " + COLUMN_COURSE_YEAR + ") "
+                + "SELECT CAST(" + LEGACY_CLASS_ID + " AS TEXT), COALESCE(" + LEGACY_CLASS_NAME
+                + ", ''), CAST(" + LEGACY_COURSE_YEAR + " AS TEXT) FROM " + LEGACY_TABLE_CLASSES
+                + " WHERE " + LEGACY_CLASS_ID + " IS NOT NULL");
 
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_NAME, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_CLASS_ID, "INTEGER REFERENCES "
-                + TABLE_CLASSES + "(" + COLUMN_CLASS_ID + ") ON DELETE SET NULL");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_CLASS_CODE, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_PHONE, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_EMAIL, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_WORKPLACE, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_NOTE, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_CREATED_AT, "TEXT");
-        ensureColumn(db, TABLE_CONTACTS, COLUMN_UPDATED_AT, "TEXT");
+        // Mã chữ-số cũ được giữ nguyên; nếu chưa có tên lớp thì tạm dùng chính mã lớp.
+        db.execSQL("INSERT OR IGNORE INTO " + TABLE_CLASSES + " ("
+                + COLUMN_CLASS_ID + ", " + COLUMN_CLASS_NAME + ", " + COLUMN_COURSE_YEAR + ") "
+                + "SELECT DISTINCT " + COLUMN_CLASS_CODE + ", " + COLUMN_CLASS_CODE + ", '' FROM "
+                + TABLE_CONTACTS + " WHERE " + COLUMN_CLASS_CODE + " IS NOT NULL AND TRIM("
+                + COLUMN_CLASS_CODE + ") <> ''");
+
+        // Tạo một hàng lớp cho mọi mã số cũ chưa được bảng Lop ghi nhận.
+        db.execSQL("INSERT OR IGNORE INTO " + TABLE_CLASSES + " ("
+                + COLUMN_CLASS_ID + ", " + COLUMN_CLASS_NAME + ", " + COLUMN_COURSE_YEAR + ") "
+                + "SELECT DISTINCT CAST(c." + LEGACY_CLASS_ID + " AS TEXT), "
+                + "CAST(c." + LEGACY_CLASS_ID + " AS TEXT), '' FROM " + TABLE_CONTACTS + " c "
+                + "LEFT JOIN " + LEGACY_TABLE_CLASSES + " l ON c." + LEGACY_CLASS_ID + " = l."
+                + LEGACY_CLASS_ID + " WHERE c." + LEGACY_CLASS_ID + " IS NOT NULL AND l."
+                + LEGACY_CLASS_ID + " IS NULL");
+
+        db.execSQL("DROP TABLE IF EXISTS CuuSinhVien_New");
+        db.execSQL("CREATE TABLE CuuSinhVien_New ("
+                + COLUMN_CONTACT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COLUMN_NAME + " TEXT NOT NULL, "
+                + COLUMN_CLASS_ID + " TEXT, "
+                + COLUMN_PHONE + " TEXT, "
+                + COLUMN_EMAIL + " TEXT, "
+                + COLUMN_WORKPLACE + " TEXT, "
+                + COLUMN_NOTE + " TEXT, "
+                + COLUMN_CREATED_AT + " TEXT, "
+                + COLUMN_UPDATED_AT + " TEXT, "
+                + "FOREIGN KEY (" + COLUMN_CLASS_ID + ") REFERENCES "
+                + TABLE_CLASSES + "(" + COLUMN_CLASS_ID + ") ON UPDATE CASCADE ON DELETE SET NULL"
+                + ")");
+
+        // Chuyển nguyên thông tin cựu sinh viên và ưu tiên mã chữ-số nếu bản ghi đã có.
+        db.execSQL("INSERT INTO CuuSinhVien_New (" + COLUMN_CONTACT_ID + ", " + COLUMN_NAME + ", "
+                + COLUMN_CLASS_ID + ", " + COLUMN_PHONE + ", " + COLUMN_EMAIL + ", "
+                + COLUMN_WORKPLACE + ", " + COLUMN_NOTE + ", " + COLUMN_CREATED_AT + ", "
+                + COLUMN_UPDATED_AT + ") SELECT " + COLUMN_CONTACT_ID + ", " + COLUMN_NAME + ", "
+                + "COALESCE(NULLIF(" + COLUMN_CLASS_CODE + ", ''), CAST(" + LEGACY_CLASS_ID
+                + " AS TEXT)), " + COLUMN_PHONE + ", " + COLUMN_EMAIL + ", " + COLUMN_WORKPLACE
+                + ", " + COLUMN_NOTE + ", " + COLUMN_CREATED_AT + ", " + COLUMN_UPDATED_AT
+                + " FROM " + TABLE_CONTACTS);
+
+        db.execSQL("DROP TABLE " + TABLE_CONTACTS);
+        db.execSQL("DROP TABLE " + LEGACY_TABLE_CLASSES);
+        db.execSQL("ALTER TABLE CuuSinhVien_New RENAME TO " + TABLE_CONTACTS);
+
+        createJobsTable(db);
+        // Chuyển nơi làm việc cũ thành một mục công việc hiện tại nếu có dữ liệu.
+        db.execSQL("INSERT INTO " + TABLE_JOBS + " (" + COLUMN_JOB_CONTACT_ID + ", "
+                + COLUMN_JOB_NAME + ", " + COLUMN_JOB_WORKPLACE + ", " + COLUMN_JOB_CREATED_AT
+                + ", " + COLUMN_JOB_UPDATED_AT + ") SELECT " + COLUMN_CONTACT_ID
+                + ", 'Công việc hiện tại', " + COLUMN_WORKPLACE + ", " + COLUMN_CREATED_AT
+                + ", " + COLUMN_UPDATED_AT + " FROM " + TABLE_CONTACTS
+                + " WHERE " + COLUMN_WORKPLACE + " IS NOT NULL AND TRIM(" + COLUMN_WORKPLACE + ") <> ''");
     }
 
-    private void ensureColumn(SQLiteDatabase db, String table, String column, String definition) {
-        // Chỉ thêm cột khi chưa có, tránh ALTER TABLE trùng lặp mỗi lần mở database.
+    private void createJobsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_JOBS + " ("
+                + COLUMN_JOB_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COLUMN_JOB_CONTACT_ID + " INTEGER NOT NULL, "
+                + COLUMN_JOB_NAME + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_JOB_WORKPLACE + " TEXT NOT NULL DEFAULT '', "
+                + COLUMN_JOB_CREATED_AT + " TEXT, "
+                + COLUMN_JOB_UPDATED_AT + " TEXT, "
+                + "FOREIGN KEY (" + COLUMN_JOB_CONTACT_ID + ") REFERENCES "
+                + TABLE_CONTACTS + "(" + COLUMN_CONTACT_ID + ") ON UPDATE CASCADE ON DELETE CASCADE"
+                + ")");
+    }
+
+    private void createLegacyTablesIfMissing(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + LEGACY_TABLE_CLASSES + " ("
+                + LEGACY_CLASS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + LEGACY_CLASS_NAME + " TEXT NOT NULL DEFAULT '', "
+                + LEGACY_COURSE_YEAR + " INTEGER NOT NULL DEFAULT 0, Department TEXT NOT NULL DEFAULT ''"
+                + ")");
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CONTACTS + " ("
+                + COLUMN_CONTACT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COLUMN_NAME + " TEXT NOT NULL DEFAULT '', " + LEGACY_CLASS_ID + " INTEGER, "
+                + COLUMN_CLASS_CODE + " TEXT, " + COLUMN_PHONE + " TEXT, " + COLUMN_EMAIL + " TEXT, "
+                + COLUMN_WORKPLACE + " TEXT, " + COLUMN_NOTE + " TEXT, " + COLUMN_CREATED_AT + " TEXT, "
+                + COLUMN_UPDATED_AT + " TEXT, FOREIGN KEY (" + LEGACY_CLASS_ID + ") REFERENCES "
+                + LEGACY_TABLE_CLASSES + "(" + LEGACY_CLASS_ID + ") ON DELETE SET NULL"
+                + ")");
+    }
+
+    private void ensureLegacyColumn(SQLiteDatabase db, String table, String column, String definition) {
         if (!hasColumn(db, table, column)) {
             db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
         }
     }
 
     private boolean hasColumn(SQLiteDatabase db, String table, String column) {
-        // PRAGMA table_info trả về tên các cột đang có trong bảng SQLite.
         try (Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null)) {
-            int nameColumn = cursor.getColumnIndex("name");
+            int nameColumn = cursor.getColumnIndexOrThrow("name");
             while (cursor.moveToNext()) {
-                if (column.equalsIgnoreCase(cursor.getString(nameColumn))) {
-                    return true;
-                }
+                if (column.equalsIgnoreCase(cursor.getString(nameColumn))) return true;
             }
         }
         return false;

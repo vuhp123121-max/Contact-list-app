@@ -5,12 +5,17 @@ final class Contact {
     String classID;
     String name;
     String className;
+    String courseYear;
     String phone;
     String email;
     String workplace;
     String note;
     String addedTime;
     String updatedTime;
+    String jobName;
+    String jobWorkplace;
+    String jobCreatedAt;
+    String jobUpdatedAt;
 
     // Dùng cho luồng giao diện tạm thời hiện có.
     Contact(String name, String phone, String email, String note,

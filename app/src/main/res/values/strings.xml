@@ -15,7 +15,7 @@
     <string name="contact_name_required">Vui lòng nhập họ và tên</string>
     <string name="add_contact">Thêm liên hệ</string>
     <string name="empty_contacts">Chưa có liên hệ. Nhấn nút + để thêm.</string>
-    <string name="search_contacts">Tìm liên hệ</string>
+    <string name="search_contacts">Tìm theo Mã Sinh Viên hoặc Mã Lớp</string>
     <string name="delete_all_contacts">Xóa tất cả</string>
     <string name="delete_contact_confirm">Bạn có muốn xóa liên hệ này không?</string>
     <string name="delete_all_confirm">Bạn có muốn xóa tất cả liên hệ không?</string>

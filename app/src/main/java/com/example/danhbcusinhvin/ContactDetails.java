@@ -18,6 +18,10 @@ public class ContactDetails extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_contact_details);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayShowHomeEnabled(true);
+        }
         contactId = getIntent().getLongExtra(AddEditContact.EXTRA_ID, 0);
         showContact(getIntent());
     }
@@ -30,6 +34,10 @@ public class ContactDetails extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
         if (item.getItemId() == R.id.editContact) {
             Intent edit = new Intent(this, AddEditContact.class);
             copyContactExtras(getIntent(), edit);
@@ -55,11 +63,27 @@ public class ContactDetails extends AppCompatActivity {
 
     private void showContact(Intent intent) {
         setTitle(intent.getStringExtra(AddEditContact.EXTRA_NAME));
+        setText(R.id.studentIdTv,
+                String.valueOf(intent.getLongExtra(AddEditContact.EXTRA_ID, contactId)));
         setText(R.id.nameTv, intent.getStringExtra(AddEditContact.EXTRA_NAME));
         setText(R.id.phoneTv, intent.getStringExtra(AddEditContact.EXTRA_PHONE));
         setText(R.id.emailTv, intent.getStringExtra(AddEditContact.EXTRA_EMAIL));
         setText(R.id.WorkplaceTv, intent.getStringExtra(AddEditContact.EXTRA_WORKPLACE));
         setText(R.id.ClassIDtv, intent.getStringExtra(AddEditContact.EXTRA_CLASS_ID));
+        setText(R.id.classNameTv, intent.getStringExtra(AddEditContact.EXTRA_CLASS_NAME));
+        setText(R.id.courseYearTv, intent.getStringExtra(AddEditContact.EXTRA_COURSE_YEAR));
+        setText(R.id.noteTv, intent.getStringExtra(AddEditContact.EXTRA_NOTE));
+        setText(R.id.jobNameTv, intent.getStringExtra(AddEditContact.EXTRA_JOB_NAME));
+        setText(R.id.jobWorkplaceTv, intent.getStringExtra(AddEditContact.EXTRA_JOB_WORKPLACE));
+        String jobCreatedAt = intent.getStringExtra(AddEditContact.EXTRA_JOB_CREATED_AT);
+        String jobUpdatedAt = intent.getStringExtra(AddEditContact.EXTRA_JOB_UPDATED_AT);
+        String jobTimes = "";
+        if (jobCreatedAt != null && !jobCreatedAt.isEmpty()) jobTimes = "Tạo: " + jobCreatedAt;
+        if (jobUpdatedAt != null && !jobUpdatedAt.isEmpty()) {
+            if (!jobTimes.isEmpty()) jobTimes += " · ";
+            jobTimes += "Cập nhật: " + jobUpdatedAt;
+        }
+        setText(R.id.jobTimesTv, jobTimes);
         setText(R.id.addedTimeTv, intent.getStringExtra(AddEditContact.EXTRA_ADDED_TIME));
         setText(R.id.updatedTimeTv, intent.getStringExtra(AddEditContact.EXTRA_UPDATED_TIME));
     }

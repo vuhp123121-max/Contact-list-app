@@ -104,6 +104,13 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
         intent.putExtra(AddEditContact.EXTRA_EMAIL, contact.email);
         intent.putExtra(AddEditContact.EXTRA_WORKPLACE, contact.workplace);
         intent.putExtra(AddEditContact.EXTRA_CLASS_ID, valueOrEmpty(contact.classID));
+        intent.putExtra(AddEditContact.EXTRA_CLASS_NAME, valueOrEmpty(contact.className));
+        intent.putExtra(AddEditContact.EXTRA_COURSE_YEAR, valueOrEmpty(contact.courseYear));
+        intent.putExtra(AddEditContact.EXTRA_NOTE, valueOrEmpty(contact.note));
+        intent.putExtra(AddEditContact.EXTRA_JOB_NAME, valueOrEmpty(contact.jobName));
+        intent.putExtra(AddEditContact.EXTRA_JOB_WORKPLACE, valueOrEmpty(contact.jobWorkplace));
+        intent.putExtra(AddEditContact.EXTRA_JOB_CREATED_AT, valueOrEmpty(contact.jobCreatedAt));
+        intent.putExtra(AddEditContact.EXTRA_JOB_UPDATED_AT, valueOrEmpty(contact.jobUpdatedAt));
         intent.putExtra(AddEditContact.EXTRA_ADDED_TIME, contact.addedTime);
         intent.putExtra(AddEditContact.EXTRA_UPDATED_TIME, contact.updatedTime);
     }
@@ -120,22 +127,22 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
             String added = data.getStringExtra(AddEditContact.EXTRA_ADDED_TIME);
             if (added == null || added.isEmpty()) added = updated;
             String classId = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_CLASS_ID)).trim();
-            String note = "";
-            if (id > 0) {
-                Contact existing = repository.getContact(id);
-                if (existing != null) note = valueOrEmpty(existing.note);
-            }
             Contact contact = new Contact(
                     id,
                     name,
                     classId,
-                    "",
+                    valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_CLASS_NAME)).trim(),
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_PHONE)),
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_EMAIL)),
                     valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_WORKPLACE)),
-                    note,
+                    valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_NOTE)),
                     valueOrEmpty(added),
                     valueOrEmpty(updated));
+            contact.courseYear = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_COURSE_YEAR)).trim();
+            contact.jobName = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_JOB_NAME)).trim();
+            contact.jobWorkplace = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_JOB_WORKPLACE)).trim();
+            contact.jobCreatedAt = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_JOB_CREATED_AT));
+            contact.jobUpdatedAt = valueOrEmpty(data.getStringExtra(AddEditContact.EXTRA_JOB_UPDATED_AT));
             if (id > 0) repository.update(contact);
             else repository.insert(contact);
             loadContacts();
@@ -158,9 +165,12 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
     private void refreshList() {
         filteredContacts.clear();
         for (Contact contact : contacts) {
-            if (contact.name.toLowerCase(Locale.ROOT).contains(currentQuery)
-                    || contact.phone.toLowerCase(Locale.ROOT).contains(currentQuery)
-                    || contact.email.toLowerCase(Locale.ROOT).contains(currentQuery)) {
+            if (valueOrEmpty(contact.name).toLowerCase(Locale.ROOT).contains(currentQuery)
+                    || String.valueOf(contact.id).contains(currentQuery)
+                    || valueOrEmpty(contact.classID).toLowerCase(Locale.ROOT).contains(currentQuery)
+                    || valueOrEmpty(contact.className).toLowerCase(Locale.ROOT).contains(currentQuery)
+                    || valueOrEmpty(contact.phone).toLowerCase(Locale.ROOT).contains(currentQuery)
+                    || valueOrEmpty(contact.email).toLowerCase(Locale.ROOT).contains(currentQuery)) {
                 filteredContacts.add(contact);
             }
         }
@@ -178,7 +188,7 @@ public class MainActivity extends AppCompatActivity implements ContactAdapter.Li
     }
 
     private void seedSampleContactsOnce() {
-        String preferenceKey = "sample_contacts_inserted_v1";
+        String preferenceKey = "sample_contacts_inserted_v2";
         if (getPreferences(MODE_PRIVATE).getBoolean(preferenceKey, false)) return;
         repository.insertSampleContacts();
         getPreferences(MODE_PRIVATE).edit().putBoolean(preferenceKey, true).apply();
